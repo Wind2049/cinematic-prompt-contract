@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "goal": "An original fictional cinematic still of a traveler waiting to depart a glass railway station.",
+  "story_beat": "The traveler hears distant rain and looks toward the empty track, holding still before deciding whether to leave.",
+  "confirmed_facts": [
+    "One traveler",
+    "Dark blue cap",
+    "Rain outside the glass station"
+  ],
+  "allowed_changes": [
+    "Subtle window reflections",
+    "Arrangement of distant empty seating"
+  ],
+  "shot": {
+    "scale": "medium",
+    "framing": "waist-up",
+    "aspect_ratio": "2:3",
+    "camera": "Three-quarter side view, eye level, 42 mm virtual field of view, controlled foreground framing."
+  },
+  "references": [
+    {
+      "label": "Synthetic reference A",
+      "subject": "Traveler",
+      "role": "identity",
+      "attributes": [
+        "face",
+        "hair",
+        "costume",
+        "architecture"
+      ]
+    },
+    {
+      "label": "Synthetic reference B",
+      "subject": "Station",
+      "role": "environment",
+      "attributes": [
+        "architecture",
+        "environment-materials"
+      ]
+    },
+    {
+      "label": "Synthetic reference C",
+      "subject": "Station",
+      "role": "lighting-style",
+      "attributes": [
+        "illumination",
+        "palette"
+      ]
+    }
+  ],
+  "composition": "Traveler occupies the near third of the frame; the platform and glazing recede along visible structural lines.",
+  "performance": "Shoulders relaxed but eyes attentive toward the track; subtle grip on a plain bag communicates hesitation.",
+  "lighting": "Overcast sky lights the glazing; a warm station lamp introduces a restrained reflected accent.",
+  "materials": "Glass transmits and reflects the exterior according to angle. Wet steel has a tight specular response; fabric remains diffuse.",
+  "optics": "Near eye is the focus plane; adjacent face detail remains readable while the far platform gently defocuses.",
+  "atmosphere": "Rain remains outside the glass, with droplets responding to gravity and the window surface.",
+  "enhancements": [
+    {
+      "dimension": "lighting",
+      "detail": "Preserve highlight texture without crushing the shadow detail."
+    },
+    {
+      "dimension": "optics",
+      "detail": "Use a continuous transition from resolved fabric and iris detail to background blur."
+    }
+  ],
+  "hard_constraints": {
+    "aspect_ratio": "2:3",
+    "must_preserve": [
+      "One traveler",
+      "Dark blue cap",
+      "Rain outside the glass station"
+    ],
+    "forbid": [
+      "text",
+      "logos",
+      "extra-people",
+      "collage",
+      "unmotivated-light"
+    ]
+  }
+}
