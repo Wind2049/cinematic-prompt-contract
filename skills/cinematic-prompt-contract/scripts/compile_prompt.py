@@ -40,9 +40,12 @@ def fields(value, expected, context):
 
 def string(value, context):
     require(isinstance(value, str) and bool(value.strip()), f"{context} must be a nonempty string")
+    # CommonMark treats LF, CRLF, and lone CR as line endings. Normalize only
+    # for detection; preserve the user's ordinary multiline prose as before.
     # Only the compiler owns section headings. Do not silently discard user text.
-    require(re.search(r"(?m)^[ \t]*#{1,6}(?:[ \t]|$)", value) is None and
-            re.search(r"(?m)\n[ \t]*(?:=+|-+)[ \t]*$", value) is None,
+    heading_check = value.replace("\r\n", "\n").replace("\r", "\n")
+    require(re.search(r"(?m)^[ \t]*#{1,6}(?:[ \t]|$)", heading_check) is None and
+            re.search(r"(?m)\n[ \t]*(?:=+|-+)[ \t]*$", heading_check) is None,
             f"{context} contains a Markdown heading; provide plain text instead")
     return value.strip()
 
