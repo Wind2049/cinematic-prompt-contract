@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,6 +111,44 @@ class ContractTests(unittest.TestCase):
                 with self.assertRaisesRegex(mod.ContractError, "Markdown heading"):
                     mod.compile_prompt(current)
         self.assertEqual(mod.compile_prompt(self.brief).count("## Hard constraints"), 1)
+    def test_heading_line_endings_cli(self):
+        for newline in ("\n", "\r\n", "\r"):
+            for title in ("## Unexpected heading", "Unexpected title" + newline + "===", "Unexpected title" + newline + "---"):
+                for command in ("validate", "compile"):
+                    with self.subTest(newline=repr(newline), title=title, command=command):
+                        current = copy.deepcopy(self.brief)
+                        current["goal"] += newline + title
+                        with tempfile.TemporaryDirectory() as folder:
+                            path = Path(folder) / "brief.json"
+                            path.write_text(json.dumps(current), encoding="utf-8")
+                            result = subprocess.run([sys.executable, "-B", str(SCRIPT), command, str(path)], capture_output=True)
+                        self.assertEqual(result.returncode, 2)
+                        self.assertEqual(result.stdout, b"")
+                        self.assertIn(b"Markdown heading", result.stderr)
+    def test_plain_multiline_all_line_endings_compatible(self):
+        for newline in ("\n", "\r\n", "\r"):
+            with self.subTest(newline=repr(newline)):
+                current = copy.deepcopy(self.brief)
+                current["goal"] = "Ordinary prose line." + newline + "Another ordinary prose line."
+                self.assertEqual(mod.validate(current), current)
+                output = mod.compile_prompt(current)
+                self.assertIn(current["goal"], output)
+                canonical = output.replace("\r\n", "\n").replace("\r", "\n")
+                self.assertEqual(sum(line.startswith("## ") for line in canonical.split("\n")), 11)
+                with tempfile.TemporaryDirectory() as folder:
+                    path = Path(folder) / "brief.json"
+                    path.write_text(json.dumps(current), encoding="utf-8")
+                    result = subprocess.run([sys.executable, "-B", str(SCRIPT), "compile", str(path)], capture_output=True)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.decode("utf-8"), output)
+    def test_heading_line_ending_in_nested_text(self):
+        for newline in ("\n", "\r\n", "\r"):
+            for field in ("label", "subject"):
+                with self.subTest(newline=repr(newline), field=field):
+                    current = copy.deepcopy(self.brief)
+                    current["references"][0][field] += newline + "## Unexpected heading"
+                    with self.assertRaisesRegex(mod.ContractError, "Markdown heading"):
+                        mod.compile_prompt(current)
     def test_duplicate_json_key(self):
         with self.assertRaisesRegex(mod.ContractError,"duplicate JSON key"):
             json.loads('{"x": 1, "x": 2}', object_pairs_hook=mod.unique_json_object)

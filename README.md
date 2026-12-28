@@ -123,7 +123,7 @@ Every top-level field is required. Unknown and duplicate JSON keys are rejected.
 | `enhancements` | array of objects | `dimension`, `detail`; may be empty; one detail per dimension |
 | `hard_constraints` | object | `aspect_ratio`, nonempty `must_preserve`, optional exclusions in `forbid` array |
 
-Strings must be nonempty, plain text rather than Markdown headings. Aspect ratio components are integers from 1 to 999, formatted width:height. `2:3` and `4:6` are equivalent. See the full contract for allowed shot-scale/framing pairs and exclusion labels.
+Strings must be nonempty, plain text rather than Markdown headings. Heading rejection recognizes LF, CRLF, and lone CR line endings; ordinary multiline prose is preserved. Aspect ratio components are integers from 1 to 999, formatted width:height. `2:3` and `4:6` are equivalent. See the full contract for allowed shot-scale/framing pairs and exclusion labels.
 
 ### Example: fictional railway station
 
