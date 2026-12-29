@@ -96,11 +96,11 @@ python3 skills/cinematic-prompt-contract/scripts/compile_prompt.py {validate,com
 
 | Mode | Accepted input | stdout on success | Exit status |
 | --- | --- | --- | --- |
-| `validate` | UTF-8 JSON file, max 1,000,000 bytes | `Valid structural contract.` | `0` |
+| `validate` | Regular UTF-8 JSON file, max 1,000,000 bytes | `Valid structural contract.` | `0` |
 | `compile` | Same JSON; validates before compiling | Eleven Markdown-headed text sections | `0` |
 | Invalid contract / unreadable file | Same entry point | No output; error on stderr | `2` |
 
-Malformed arguments are handled by the standard-library argument parser. No network, model, credential or image inputs are involved.
+Non-regular files are rejected; a symbolic link to a regular file is accepted. The byte limit is enforced on the opened file and on the bounded read. Malformed arguments are handled by the standard-library argument parser. No network, model, credential or image inputs are involved.
 
 ### JSON input
 
