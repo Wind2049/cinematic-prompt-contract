@@ -1,7 +1,9 @@
 """Deterministic, offline structured cinematic brief validation and compilation."""
 import argparse
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -166,14 +168,34 @@ def unique_json_object(pairs):
         result[key] = value
     return result
 
+MAX_BRIEF_BYTES = 1_000_000
+
+def read_brief(path):
+    # Pre-check rejects obvious special files before opening. A POSIX
+    # nonblocking descriptor also prevents a regular-to-FIFO replacement
+    # from hanging between this check and open. Validate and read the
+    # same descriptor rather than trusting path metadata alone.
+    require(stat.S_ISREG(path.stat().st_mode), "brief must be a regular file")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode), "brief must be a regular file")
+        require(info.st_size <= MAX_BRIEF_BYTES, "brief exceeds 1 MB")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(MAX_BRIEF_BYTES + 1)
+        require(len(data) <= MAX_BRIEF_BYTES, "brief exceeds 1 MB")
+        return data.decode("utf-8")
+    finally:
+        os.close(fd)
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("validate", "compile"))
     parser.add_argument("brief", type=Path)
     args = parser.parse_args(argv)
     try:
-        require(args.brief.stat().st_size <= 1_000_000, "brief exceeds 1 MB")
-        brief = json.loads(args.brief.read_text(encoding="utf-8"), object_pairs_hook=unique_json_object)
+        brief = json.loads(read_brief(args.brief), object_pairs_hook=unique_json_object)
         if args.command == "validate":
             validate(brief)
             print("Valid structural contract.")
